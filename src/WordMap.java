@@ -3,17 +3,29 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 
+import java.util.ArrayList;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.io.IOException;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.lang.reflect.Type;
+import java.util.List;
+
 /**
  *
  * @author ojask
  */
 public class WordMap extends javax.swing.JFrame {
 
-    /**
-     * Creates new form ExoplanetExplorerMainFrame
-     */
+    
+    private ArrayList<String> words;
+    
     public WordMap() {
         initComponents();
+        words = new ArrayList<>();
     }
 
     /**
@@ -38,6 +50,11 @@ public class WordMap extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         SynonymButton.setText("Synonym");
+        SynonymButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                SynonymButtonActionPerformed(evt);
+            }
+        });
 
         MoreGeneralButton.setText("More General");
         MoreGeneralButton.addActionListener(new java.awt.event.ActionListener() {
@@ -54,6 +71,11 @@ public class WordMap extends javax.swing.JFrame {
         });
 
         AntonymButton.setText("Antonym");
+        AntonymButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                AntonymButtonActionPerformed(evt);
+            }
+        });
 
         SimilarWordButton.setText("Similar Word");
         SimilarWordButton.addActionListener(new java.awt.event.ActionListener() {
@@ -74,6 +96,11 @@ public class WordMap extends javax.swing.JFrame {
         jScrollPane1.setViewportView(WordsTextArea);
 
         StartClearButton.setText("Start");
+        StartClearButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                StartClearButtonActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -127,21 +154,123 @@ public class WordMap extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void GenerateNextWord(String code) {
+        try {
+            String previousWord = words.get(words.size() - 1).replace(" ", "+");
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("https://api.datamuse.com/words?rel_" + code + "=" + previousWord))
+                .build();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            System.out.println(response.body());
+            Gson gson = new Gson();
+            java.lang.reflect.Type listType = new TypeToken<List<WordResult>>(){}.getType();
+            List<WordResult> results = gson.fromJson(response.body(), listType);
+            
+            if (results == null || results.isEmpty()) {
+                // handle it — skip, pick a random word, show a message, etc.
+                return;
+            }
+            
+            int totalScore = 0;
+            for(WordResult result : results) {
+                totalScore += result.score;
+            }
+            
+            int randomChoice = (int)(Math.random()*totalScore);
+            WordResult selected = null;
+            for (WordResult result : results) {
+                randomChoice -= result.score;
+                if(randomChoice <= 0) {
+                    selected = result;
+                    break;
+                }
+            }
+            
+            if (selected == null) {
+                selected = results.get(results.size() - 1);
+            }
+            
+            words.add(selected.word);
+        }
+        catch (IOException | InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    private void fillTextArea() {
+        String toAdd = "";
+        for (String word : words) {
+            toAdd += word + "\n";
+        }
+        WordsTextArea.setText(toAdd);
+    }
+    
     private void MoreGeneralButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MoreGeneralButtonActionPerformed
         // TODO add your handling code here:
+        if (words.size() > 0) {
+            GenerateNextWord("gen");
+            fillTextArea();
+        }
     }//GEN-LAST:event_MoreGeneralButtonActionPerformed
 
     private void LessGeneralButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LessGeneralButtonActionPerformed
         // TODO add your handling code here:
+        if (words.size() > 0) {
+            GenerateNextWord("spc");
+            fillTextArea();
+        }
     }//GEN-LAST:event_LessGeneralButtonActionPerformed
 
     private void SimilarWordButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SimilarWordButtonActionPerformed
         // TODO add your handling code here:
+        if (words.size() > 0) {
+            GenerateNextWord("trg");
+            fillTextArea();
+        }
     }//GEN-LAST:event_SimilarWordButtonActionPerformed
 
     private void SoundsLikeButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SoundsLikeButtonActionPerformed
         // TODO add your handling code here:
+        if (words.size() > 0) {
+            GenerateNextWord("hom");
+            fillTextArea();
+        }
     }//GEN-LAST:event_SoundsLikeButtonActionPerformed
+
+    private void SynonymButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SynonymButtonActionPerformed
+        // TODO add your handling code here:
+        if (words.size() > 0) {
+            GenerateNextWord("syn");
+            fillTextArea();
+        }
+    }//GEN-LAST:event_SynonymButtonActionPerformed
+
+    private void AntonymButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AntonymButtonActionPerformed
+        // TODO add your handling code here:
+        if (words.size() > 0) {
+            GenerateNextWord("ant");
+            fillTextArea();
+        }
+    }//GEN-LAST:event_AntonymButtonActionPerformed
+
+    private void StartClearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_StartClearButtonActionPerformed
+        // TODO add your handling code here:
+        if (StartClearButton.getText().equals("Clear")) {
+            words.clear();
+            WordsTextArea.setText("");
+            WordsTextArea.setEditable(true);
+            StartClearButton.setText("Start");
+        }
+        else {
+            String startWord = WordsTextArea.getText().trim();
+            if (startWord.isEmpty()) return;
+            words.clear();
+            words.add(startWord);
+            WordsTextArea.setEditable(false);
+            StartClearButton.setText("Clear");
+        }
+    }//GEN-LAST:event_StartClearButtonActionPerformed
 
     /**
      * @param args the command line arguments

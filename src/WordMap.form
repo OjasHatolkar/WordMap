@@ -86,6 +86,9 @@
       <Properties>
         <Property name="text" type="java.lang.String" value="Synonym"/>
       </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="SynonymButtonActionPerformed"/>
+      </Events>
     </Component>
     <Component class="javax.swing.JButton" name="MoreGeneralButton">
       <Properties>
@@ -107,6 +110,9 @@
       <Properties>
         <Property name="text" type="java.lang.String" value="Antonym"/>
       </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="AntonymButtonActionPerformed"/>
+      </Events>
     </Component>
     <Component class="javax.swing.JButton" name="SimilarWordButton">
       <Properties>
@@ -143,6 +149,9 @@
       <Properties>
         <Property name="text" type="java.lang.String" value="Start"/>
       </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="StartClearButtonActionPerformed"/>
+      </Events>
     </Component>
   </SubComponents>
 </Form>
